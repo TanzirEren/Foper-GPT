@@ -9,7 +9,7 @@ Foper is a pure-Java Android project with no third-party libraries. GitHub Actio
 3. Open the completed workflow run.
 4. Under **Artifacts**, download **Foper-build**.
 
-The workflow uses the current Node 24-compatible GitHub Actions releases, JDK 17, Gradle 8.9, Android Gradle Plugin 8.7.3, and Android SDK 35. The Android SDK setup step uses `android-actions/setup-android@v4`; do not add the retired standalone SDK package named `tools`.
+The workflow uses the current Node 24-compatible GitHub Actions releases, JDK 17, Gradle 8.9, Android Gradle Plugin 8.7.3, and Android SDK 35. Java source/target compatibility uses the valid Gradle constant `JavaVersion.VERSION_1_8` (not the invalid `JavaVersion.VERSION_8`). The Android SDK setup step uses `android-actions/setup-android@v4`; do not add the retired standalone SDK package named `tools`.
 
 The artifact contains:
 
