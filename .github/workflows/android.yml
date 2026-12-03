@@ -13,42 +13,54 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
 
+      # v4 no longer requests the retired standalone "tools" SDK package.
+      # It installs command-line tools and platform-tools, then accepts licenses.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK platform and build tools
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Verify build toolchain
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          java -version
+          gradle --version
+          test -d "$ANDROID_SDK_ROOT/platforms/android-35"
+          test -d "$ANDROID_SDK_ROOT/build-tools/35.0.0"
 
       - name: Build Foper APK
-        run: gradle --no-daemon clean assembleDebug
+        run: gradle --no-daemon --stacktrace clean assembleDebug
 
       - name: Export APK and DEX
         run: |
+          set -euo pipefail
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/Foper-debug.apk
-          unzip -p release/Foper-debug.apk classes.dex > release/Foper-classes.dex
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          cp "$APK" release/Foper-debug.apk
+          unzip -p "$APK" classes.dex > release/Foper-classes.dex
           test -s release/Foper-debug.apk
           test -s release/Foper-classes.dex
+          echo "APK and primary DEX exported successfully."
           ls -lh release
 
       - name: Upload build files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Foper-build
           path: release/*
           if-no-files-found: error
+          compression-level: 0

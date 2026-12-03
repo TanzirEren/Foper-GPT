@@ -4,10 +4,12 @@ Foper is a pure-Java Android project with no third-party libraries. GitHub Actio
 
 ## Build with GitHub Actions
 
-1. Create a GitHub repository and upload the contents of this ZIP to its root.
+1. Create a GitHub repository and upload the contents of the `Foper/` folder to its root.
 2. Push the files to the `main` or `master` branch, or open **Actions → Build Foper → Run workflow**.
 3. Open the completed workflow run.
 4. Under **Artifacts**, download **Foper-build**.
+
+The workflow uses the current Node 24-compatible GitHub Actions releases, JDK 17, Gradle 8.9, Android Gradle Plugin 8.7.3, and Android SDK 35. The Android SDK setup step uses `android-actions/setup-android@v4`; do not add the retired standalone SDK package named `tools`.
 
 The artifact contains:
 
@@ -15,6 +17,12 @@ The artifact contains:
 - `Foper-classes.dex` — compiled DEX. The helper class is `com.foper.inject.FoperMediaPermission`.
 
 Build configuration: Java 17 for Gradle, Java source compatibility 8, Gradle 8.9, Android Gradle Plugin 8.7.3, compile/target SDK 35, minimum SDK 21. The project uses only the Android SDK.
+
+## Fix for `Failed to find package 'tools'`
+
+The old workflow used `android-actions/setup-android@v3`. Its SDK setup attempted to install the obsolete package `tools`, which Google no longer publishes. That causes `sdkmanager` to fail before Gradle starts. The corrected workflow upgrades to `android-actions/setup-android@v4`, which installs the current command-line tools and `platform-tools` without requesting the obsolete package. It then installs only `platforms;android-35` and `build-tools;35.0.0`.
+
+The Node.js 20 deprecation warnings are also addressed by updating checkout, setup-java, setup-gradle, Android SDK setup, and upload-artifact actions to Node 24-compatible releases.
 
 ## Helper behavior
 
